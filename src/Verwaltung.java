@@ -4,6 +4,8 @@ public class Verwaltung {
     }
 
     public Verwaltung(){
-
+        Schulgraph schulgraph = new Schulgraph();
+        //schulgraph.knotenAnzeigen();
+        schulgraph.adListe();
     }
 }
