@@ -1,6 +1,6 @@
 public class Schulgraph {
     private Graph g;
-    private double[][] admatrix;
+    private int[][] admatrix;
 
     /**
      * Konstruktor für Objekte der Klasse Schulgraph
@@ -149,31 +149,53 @@ public class Schulgraph {
      * Alle direkt verbundenen Knoten des übergebenen Knoten sollen ausgegeben werden.
      * @param pVertex
      */
-
-    public void kantenAnzeigen(String pVertex){
-        //dein Quellcode hier
+    public void NachbarknotenAnzeigen(Vertex pVertex){
+       List<Vertex> list = g.getNeighbours(pVertex);
+        if(!list.isEmpty()){
+            list.toFirst();
+            while (list.hasAccess()){
+                System.out.println(list.getContent().getID());
+                list.next();
+            }
+        }
     }
 
     /**
      * Die Anzahl aller Knoten im Graph wird zurückgegeben und gleichzeitig auf der konsole ausgegeben.
      * @return anzahl : int
      */
-    public int zaehleKnoten()
-    {
+    public int zaehleKnoten(){
         int anzahl=0;
-        //dein Quellcode hier
+        List<Vertex> list = g.getVertices();
+        if(!list.isEmpty()){
+            list.toFirst();
+            while (list.hasAccess()){
+                anzahl+=1;
+                list.next();
+            }
+        }
+
+        System.out.println(anzahl);
         return anzahl;
     }
 
     /**
      * Die Anfrage liefert den Graph als Adjazenzmatrix in Form eines zweidimensionalen Arrays zurück
      *
-     * @return admatrix : [][]double
+     * @return admatrix : [][]int
      */
 
-    public double[][] admatrixRueckgabe()
-    {
-        //dein Quellcode hier
+    public int[][] admatrixRueckgabe(){
+        List<Vertex> list = g.getVertices();
+        List<Vertex> list2 = g.getVertices();
+
+        for (int i=0; i< admatrix.length; i++){
+            list.toFirst();
+            for (int x =0; x<admatrix[i].length; x++){
+
+            }
+        }
+
         return admatrix;
     }
 
