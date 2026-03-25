@@ -1,6 +1,6 @@
 public class Schulgraph {
     private Graph g;
-    private int[][] admatrix;
+    private double[][] admatrix;
 
     /**
      * Konstruktor für Objekte der Klasse Schulgraph
@@ -182,18 +182,45 @@ public class Schulgraph {
     /**
      * Die Anfrage liefert den Graph als Adjazenzmatrix in Form eines zweidimensionalen Arrays zurück
      *
-     * @return admatrix : [][]int
+     * @return admatrix : [][]double
      */
 
-    public int[][] admatrixRueckgabe(){
+    public double[][] admatrixRueckgabe(){
         List<Vertex> list = g.getVertices();
-        List<Vertex> list2 = g.getVertices();
+        list.toFirst();
+
+        Vertex[] arr = new Vertex[zaehleKnoten()];
+
+        for (int a=0; a<arr.length;a++){
+            arr[a] = list.getContent();
+            list.next();
+        }
+
+        admatrix = new double[arr.length][arr.length];
 
         for (int i=0; i< admatrix.length; i++){
-            list.toFirst();
+            Vertex a = arr[i];
             for (int x =0; x<admatrix[i].length; x++){
-
+                Vertex b = arr[x];
+                Edge tmp = g.getEdge(a,b);
+                admatrix[i][x] = (tmp != null) ? tmp.getWeight() : 0;
             }
+        }
+
+        // Kompakte Tabellenausgabe mit Indizes als Kopfzeile.
+        System.out.println("Adjazenzmatrix:");
+        System.out.print("     ");
+        for (int i = 0; i < admatrix.length; i++) {
+            System.out.printf("%6d", i);
+        }
+        System.out.println();
+
+        for (int i = 0; i < admatrix.length; i++) {
+            System.out.printf("%4d ", i);
+            for (int j = 0; j < admatrix[i].length; j++) {
+                System.out.printf("%6.0f", admatrix[i][j]);
+            }
+            System.out.println();
         }
 
         return admatrix;
@@ -222,7 +249,7 @@ public class Schulgraph {
     /**
      * Tiefensuche: Weitere Informationen zur Tiefensuche findest du im Buch! Der Parameter gibt den Startknoten an
      * @param pStart : String
-     * @return Ergebnisliste der Breitensuche
+     * @return Ergebnisliste der Tiefensuche
      */
     public List<Vertex> tiefendurchlauf(String pStart)
     {
@@ -235,7 +262,29 @@ public class Schulgraph {
      */
     private List<Vertex> tiefendurchlaufIntern(Vertex pStart) {
         List<Vertex> ergebnisListe = new List<>();
-        //Dein Quellcode hier
+
+        List<Vertex> list = g.getNeighbours(pStart);
+        if (!list.isEmpty()) {
+            list.toFirst();
+            while(list.hasAccess()){
+                Vertex nachbar = list.getContent();
+                ergebnisListe.append(pStart);
+                pStart.setMark(true);
+
+                if (!nachbar.isMarked()){
+                    tiefendurchlaufIntern(nachbar);
+                }
+
+            }
+        }
+
+        ergebnisListe.toFirst();
+        while(ergebnisListe.hasAccess()){
+            System.out.println(ergebnisListe.getContent().getID());
+            ergebnisListe.next();
+        }
+
+
         return ergebnisListe;
     }
 }

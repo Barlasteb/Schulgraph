@@ -8,5 +8,6 @@ public class Verwaltung {
         //schulgraph.knotenAnzeigen();
         //schulgraph.adListe();
         //schulgraph.zaehleKnoten();
+        //schulgraph.admatrixRueckgabe();
     }
 }
