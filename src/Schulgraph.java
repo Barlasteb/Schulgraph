@@ -1,3 +1,4 @@
+
 public class Schulgraph {
     private Graph g;
     private double[][] admatrix;
@@ -102,7 +103,7 @@ public class Schulgraph {
         g.addEdge(new Edge(Schulzoo, Bioraum, 7));
 
 
-        adListe();
+        //adListe();
     }
 
     /**
@@ -207,7 +208,7 @@ public class Schulgraph {
             }
         }
 
-        // Kompakte Tabellenausgabe mit Indizes als Kopfzeile.
+        // Tabellenausgabe mit Indizes als Kopfzeile.
         System.out.println("Adjazenzmatrix:");
         System.out.print("     ");
         for (int i = 0; i < admatrix.length; i++) {
@@ -233,17 +234,77 @@ public class Schulgraph {
      */
     public List<Vertex> breitensuche(String pStart)
     {
+        List<Vertex> ergebnisListe = new List<>();
+        Queue<Vertex> warteschlange = new Queue<>();
         Vertex gesuchterKnoten = g.getVertex(pStart);
-        return breitensucheIntern(gesuchterKnoten);
+        breitensucheIntern(gesuchterKnoten, warteschlange, ergebnisListe);
+        return ergebnisListe;
     }
 
     /**
      * Interne Methode zur rekursiven Breitensuche.
      */
-    private List<Vertex> breitensucheIntern(Vertex pStart) {
-        List<Vertex> ergebnisListe = new List<>();
-        // dein Quellcode hier
-        return ergebnisListe;
+    private void breitensucheIntern(Vertex aktuelleNode, Queue<Vertex> warteschlange, List<Vertex> ergebnisListe) {
+        if (aktuelleNode == null) return;
+
+        ergebnisListe.append(aktuelleNode);
+        System.out.println(aktuelleNode.getID());
+        List<Vertex> neighbours = g.getNeighbours(aktuelleNode);
+        neighbours.toFirst();
+
+        while (neighbours.hasAccess()) {
+            Vertex neighbour = neighbours.getContent();
+            if (!neighbour.isMarked()) {
+                neighbour.setMark(true);
+                warteschlange.enqueue(neighbour);
+            }
+            neighbours.next();
+        }
+
+        if (!warteschlange.isEmpty()) {
+            Vertex nextNode = warteschlange.front();
+            warteschlange.dequeue();
+            breitensucheIntern(nextNode, warteschlange, ergebnisListe);
+        }
+    }
+
+
+
+
+    public List<Vertex> breitensucheIterativ(String pStart) {
+        List<Vertex> ergebnisliste = new List<>();
+        Queue<Vertex> queue = new Queue<>();
+        Vertex gesuchterKnoten = g.getVertex(pStart);
+        queue.enqueue(gesuchterKnoten);
+
+        while(!queue.isEmpty()){
+            Vertex v = queue.front();
+            queue.dequeue();
+
+            if(!v.isMarked()){
+                v.setMark(true);
+                List<Vertex> nachbarn = g.getNeighbours(v);
+                nachbarn.toFirst();
+                while(nachbarn.hasAccess()){
+                    if(!nachbarn.getContent().isMarked()){
+                        queue.enqueue(nachbarn.getContent());
+                    }
+                    nachbarn.next();
+                }
+
+                ergebnisliste.append(v);
+            }
+
+        }
+
+        ergebnisliste.toFirst();
+        while(ergebnisliste.hasAccess()){
+            System.out.println(ergebnisliste.getContent().getID());
+            ergebnisliste.next();
+        }
+
+        return ergebnisliste;
+
     }
 
     /**
@@ -253,30 +314,9 @@ public class Schulgraph {
      */
     public List<Vertex> tiefendurchlauf(String pStart)
     {
-        Vertex gesuchterKnoten = g.getVertex(pStart);
-        return tiefendurchlaufIntern(gesuchterKnoten);
-    }
-
-    /**
-     * Interne Methode zur rekursiven Tiefensuche.
-     */
-    private List<Vertex> tiefendurchlaufIntern(Vertex pStart) {
         List<Vertex> ergebnisListe = new List<>();
-
-        List<Vertex> list = g.getNeighbours(pStart);
-        if (!list.isEmpty()) {
-            list.toFirst();
-            while(list.hasAccess()){
-                Vertex nachbar = list.getContent();
-                ergebnisListe.append(pStart);
-                pStart.setMark(true);
-
-                if (!nachbar.isMarked()){
-                    tiefendurchlaufIntern(nachbar);
-                }
-
-            }
-        }
+        Vertex gesuchterKnoten = g.getVertex(pStart);
+        tiefendurchlaufIntern(gesuchterKnoten, ergebnisListe);
 
         ergebnisListe.toFirst();
         while(ergebnisListe.hasAccess()){
@@ -284,7 +324,38 @@ public class Schulgraph {
             ergebnisListe.next();
         }
 
-
         return ergebnisListe;
+
+    }
+
+    /**
+     * Interne Methode zur rekursiven Tiefensuche.
+     */
+    private void tiefendurchlaufIntern(Vertex pStart, List<Vertex> ergebnisListe) {
+        Stack<Vertex> stack = new Stack<>();
+        stack.push(pStart);
+
+        while(!stack.isEmpty()){
+            Vertex v = stack.top();
+            stack.pop();
+
+            if(!v.isMarked()){
+                v.setMark(true);
+
+                List<Vertex> nachbarn = g.getNeighbours(v);
+                nachbarn.toFirst();
+                while(nachbarn.hasAccess()){
+                    if(!nachbarn.getContent().isMarked()){
+                        stack.push(nachbarn.getContent());
+                    }
+                    nachbarn.next();
+                }
+
+                ergebnisListe.append(v);
+            }
+
+            tiefendurchlaufIntern(stack.top(), ergebnisListe);
+            stack.pop();
+        }
     }
 }

@@ -9,5 +9,9 @@ public class Verwaltung {
         //schulgraph.adListe();
         //schulgraph.zaehleKnoten();
         //schulgraph.admatrixRueckgabe();
+        //schulgraph.tiefendurchlauf("Mensa");
+        schulgraph.breitensuche("Mensa");
+        System.out.println("-------------------------------------");
+        //schulgraph.breitensucheIterativ("Mensa");
     }
 }
