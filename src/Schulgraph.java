@@ -297,11 +297,7 @@ public class Schulgraph {
 
         }
 
-        ergebnisliste.toFirst();
-        while(ergebnisliste.hasAccess()){
-            System.out.println(ergebnisliste.getContent().getID());
-            ergebnisliste.next();
-        }
+        Listenausgabe(ergebnisliste);
 
         return ergebnisliste;
 
@@ -316,14 +312,12 @@ public class Schulgraph {
     {
         List<Vertex> ergebnisListe = new List<>();
         Vertex gesuchterKnoten = g.getVertex(pStart);
+        g.setAllVertexMarks(false);
+
         tiefendurchlaufIntern(gesuchterKnoten, ergebnisListe);
 
-        ergebnisListe.toFirst();
-        while(ergebnisListe.hasAccess()){
-            System.out.println(ergebnisListe.getContent().getID());
-            ergebnisListe.next();
-        }
 
+        Listenausgabe(ergebnisListe);
         return ergebnisListe;
 
     }
@@ -331,7 +325,7 @@ public class Schulgraph {
     /**
      * Interne Methode zur rekursiven Tiefensuche.
      */
-    private void tiefendurchlaufIntern(Vertex pStart, List<Vertex> ergebnisListe) {
+    private void tiefendurchlaufInternmitStack(Vertex pStart, List<Vertex> ergebnisListe) {
         Stack<Vertex> stack = new Stack<>();
         stack.push(pStart);
 
@@ -354,8 +348,31 @@ public class Schulgraph {
                 ergebnisListe.append(v);
             }
 
-            tiefendurchlaufIntern(stack.top(), ergebnisListe);
+            tiefendurchlaufInternmitStack(stack.top(), ergebnisListe);
             stack.pop();
+        }
+    }
+
+    private void tiefendurchlaufIntern(Vertex pStart, List<Vertex> ergebnisListe){
+        List<Vertex> nachbarn = g.getNeighbours(pStart);
+        pStart.setMark(true);
+        ergebnisListe.append(pStart);
+
+        nachbarn.toFirst();
+        while(nachbarn.hasAccess()){
+            if(!nachbarn.getContent().isMarked()){
+                tiefendurchlaufIntern(nachbarn.getContent(), ergebnisListe);
+            }
+
+            nachbarn.next();
+        }
+    }
+
+    private void Listenausgabe(List<Vertex> list){
+        list.toFirst();
+        while(list.hasAccess()){
+            System.out.println(list.getContent().getID());
+            list.next();
         }
     }
 }
